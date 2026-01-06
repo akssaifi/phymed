@@ -4,213 +4,282 @@ require_once("conn.php");
 
 class DataOperation extends Database
 {
+    // Static data for the website
+    private $staticData = [
+        'banners' => [
+            [
+                'id' => 1,
+                'title' => 'Physiotherapy Treatment',
+                'title2' => 'Expert Care for Your Health',
+                'title3' => 'Professional physiotherapy services to help you recover and maintain your health',
+                'img' => '100104143.jpg'
+            ]
+        ],
+        'features' => [
+            [
+                'id' => 1,
+                'icon' => 'bx bx-shield',
+                'title' => 'Expert Team',
+                'f_desc' => 'Our team of certified physiotherapists provides personalized care for your recovery.'
+            ],
+            [
+                'id' => 2,
+                'icon' => 'bx bx-heart',
+                'title' => 'Patient Focused',
+                'f_desc' => 'We prioritize your health and well-being with customized treatment plans.'
+            ],
+            [
+                'id' => 3,
+                'icon' => 'bx bx-check-circle',
+                'title' => 'Quality Care',
+                'f_desc' => 'Using modern techniques and equipment for effective treatment outcomes.'
+            ]
+        ],
+        'services' => [
+            [
+                'id' => 1,
+                'title' => 'Physiotherapy',
+                'img' => '102827329.jpg'
+            ],
+            [
+                'id' => 2,
+                'title' => 'Rehabilitation',
+                'img' => '103490998.jpg'
+            ],
+            [
+                'id' => 3,
+                'title' => 'Fitness Training',
+                'img' => '10515553.jpg'
+            ]
+        ],
+        'testimonials' => [
+            [
+                'id' => 1,
+                't_desc' => 'The physiotherapy services helped me recover from my injury faster than expected. Highly recommended!',
+                't_name' => 'John Doe'
+            ],
+            [
+                'id' => 2,
+                't_desc' => 'Professional staff and excellent treatment. My back pain is completely gone now.',
+                't_name' => 'Jane Smith'
+            ]
+        ],
+        'admin' => [
+            [
+                'id' => 1,
+                'admin_name' => 'Dr Saifi\'s Physiotherapy Centre',
+                'phone' => '+91-1234567890',
+                'email2' => 'info@physiomedindia.com',
+                'facebook' => 'https://facebook.com/physiomedindia',
+                'insta' => 'https://instagram.com/physiomedindia',
+                'youtube' => 'https://youtube.com/physiomedindia',
+                'logo' => 'logo.png',
+                'icon_logo' => 'favicon.png',
+                'meta_desc' => 'Best physiotherapy services in Moga, Punjab',
+                'meta_keys' => 'physiotherapy, physiotherapist, moga, punjab'
+            ]
+        ],
+        'pages' => [
+            [
+                'id' => 1,
+                'title' => 'Why Choose Us',
+                'title2' => 'Expert Physiotherapy Services',
+                'img' => '123661877.jpg',
+                'page_desc' => '<p>We care about your health and recovery. Our experienced team uses the latest techniques to ensure your successful treatment.</p>'
+            ],
+            [
+                'id' => 17,
+                'title' => 'Healthy Lifestyle',
+                'img' => '132814661.gif',
+                'page_desc' => '<p>Maintaining a healthy lifestyle is crucial for preventing injuries and maintaining good health. Our experts provide guidance on exercises and nutrition.</p>'
+            ]
+        ],
+        'members' => [
+            [
+                'id' => 1,
+                'phone' => '1234567890',
+                'email' => 'member@example.com',
+                'name' => 'John Doe',
+                'uname' => 'johndoe',
+                'city' => 'Moga',
+                'img' => 'default.jpg',
+                'otp' => '123456',
+                'verified' => 'yes',
+                'status' => 'yes',
+                'password' => '123456',
+                'ph_show' => 'yes',
+                'ds' => 'yes'
+            ]
+        ],
+        'member_gallery' => [
+            [
+                'id' => 1,
+                'mid' => 1,
+                'img' => 'gallery1.jpg'
+            ]
+        ]
+    ];
+
     // get data =========================================================================================
     // ============================================================================================================
     function getData($table)
     {
-        $record = array();
-        $sql = "select * from $table";
-        $result = $this->conn->prepare($sql);
-        $result->execute();
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
-            }
-            return $record;
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            return $this->staticData[$table];
         } else {
-            return $record = false;
+            return false;
         }
-        $this->conn = null;
     }
     function getDataSort($table, $sort)
     {
-        $record = array();
-        $sql = "select * from $table order by $sort";
-        $result = $this->conn->prepare($sql);
-        $result->execute();
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
-            }
-            return $record;
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            // Simple sort implementation - for 'id' field in descending order by default
+            usort($data, function($a, $b) use ($sort) {
+                $order = isset($_GET['order']) && $_GET['order'] === 'asc' ? 1 : -1;
+                if ($a[$sort] == $b[$sort]) return 0;
+                return ($a[$sort] < $b[$sort]) ? $order : -$order;
+            });
+            return $data;
         } else {
-            return $record = false;
+            return false;
         }
-        $this->conn = null;
     }
 
     function getDataJoin($table, $star, $join)
     {
-        $record = array();
-        $sql = "select $star from $table $join";
-        $result = $this->conn->prepare($sql);
-        $result->execute();
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
-            }
-            return $record;
+        // For static site, return the table data directly
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            return $this->staticData[$table];
         } else {
-            return $record = false;
+            return false;
         }
-        $this->conn = null;
     }
 
     function getDataLimit($table, $limit)
     {
-        $record = array();
-        $sql = "select * from $table  LIMIT $limit ";
-        $result = $this->conn->prepare($sql);
-        $result->execute();
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
-            }
-            return $record;
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            return array_slice($data, 0, $limit);
         } else {
-            return $record = false;
+            return false;
         }
-        $this->conn = null;
     }
 
     // insert data ============================================================================================================
     // ============================================================================================================
     function insertData($table, $fields)
     {
-        $setval = "";
-        foreach ($fields as $key => $value) {
-            $setval .= "?,";
-        }
-        $setval = substr($setval, 0, -1);
-        $sql = "insert into $table (" . implode(",", array_keys($fields)) . ") values ($setval)";
-        $result = $this->conn->prepare($sql);
-        $result->execute(array_values($fields));
-        if ($result) {
-            return true;
-        } else {
-            return false;
-        }
-        $this->conn = null;
+        // For static site, this operation does nothing
+        return true; // Return true to avoid errors
     }
     // select data ========================================================================================================
     // ============================================================================================================
     function selectData($table, $where)
     {
-        $sql = "";
-        $record = array();
-        $condition = "";
-        foreach ($where as $key => $value) {
-            $condition .= $key . "= ? and ";
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            foreach ($data as $row) {
+                $match = true;
+                foreach ($where as $key => $value) {
+                    if (!isset($row[$key]) || $row[$key] != $value) {
+                        $match = false;
+                        break;
+                    }
+                }
+                if ($match) {
+                    return $row;
+                }
+            }
         }
-        $condition = substr($condition, 0, -5);
-        $sql .= "select * from $table where $condition";
-        $result = $this->conn->prepare($sql);
-        $result->execute(array_values($where));
-        if ($result->rowCount() > 0) {
-            $row = $result->fetch(PDO::FETCH_ASSOC);
-            return $row;
-        } else {
-            return false;
-        }
-        $this->conn = null;
+        return false;
     }
     function selectDataJoin($table, $star, $where, $join)
     {
-        $sql = "";
-        $record = array();
-        $condition = "";
-        foreach ($where as $key => $value) {
-            $condition .= $key . "= ? and ";
+        // For static site, return the first matching record from the table
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            foreach ($data as $row) {
+                $match = true;
+                foreach ($where as $key => $value) {
+                    if (!isset($row[$key]) || $row[$key] != $value) {
+                        $match = false;
+                        break;
+                    }
+                }
+                if ($match) {
+                    return $row;
+                }
+            }
         }
-        $condition = substr($condition, 0, -5);
-        $sql .= "select $star from $table $join where $condition";
-        $result = $this->conn->prepare($sql);
-        $result->execute(array_values($where));
-        if ($result->rowCount() > 0) {
-            $row = $result->fetch(PDO::FETCH_ASSOC);
-            return $row;
-        } else {
-            return false;
-        }
-        $this->conn = null;
+        return false;
     }
     function selectDataAll($table, $where)
     {
-        $sql = "";
-        $record = array();
-        $condition = "";
-        foreach ($where as $key => $value) {
-            $condition .= $key . "= ? and ";
-        }
-        $condition = substr($condition, 0, -5);
-        $sql .= "select * from $table where $condition";
-        // print_r($sql);5f
-        $result = $this->conn->prepare($sql);
-        $result->execute(array_values($where));
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
+        $results = array();
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            foreach ($data as $row) {
+                $match = true;
+                foreach ($where as $key => $value) {
+                    if (!isset($row[$key]) || $row[$key] != $value) {
+                        $match = false;
+                        break;
+                    }
+                }
+                if ($match) {
+                    $results[] = $row;
+                }
             }
-            return $record;
-        } else {
-            return false;
         }
-        $this->conn = null;
+        return !empty($results) ? $results : false;
     }
 
 
     function selectDataAllPro($table, $star, $where, $where_con, $join, $limit)
     {
-        $sql = "";
-        $record = array();
-        $condition = "";
-        foreach ($where as $key => $value) {
-            $condition .= $key . "= ? and ";
-        }
-        if ($limit == "all") {
-            $limit = "";
-        } else {
-            $limit = "Limit " . $limit;
-        }
-        $condition = substr($condition, 0, -5);
-        $sql .= "select $star from $table $join where $where_con $limit ";
-        // print_r($sql);
-        // exit;
-        $result = $this->conn->prepare($sql);
-        $result->execute(array_values($where));
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
+        $results = array();
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            foreach ($data as $row) {
+                $match = true;
+                foreach ($where as $key => $value) {
+                    if (!isset($row[$key]) || $row[$key] != $value) {
+                        $match = false;
+                        break;
+                    }
+                }
+                if ($match) {
+                    $results[] = $row;
+                }
             }
-            return $record;
-        } else {
-            return false;
+            
+            if ($limit != "all" && is_numeric($limit)) {
+                $results = array_slice($results, 0, $limit);
+            }
         }
-        $this->conn = null;
+        return !empty($results) ? $results : false;
     }
 
     function selectDataAllJoin($table, $star, $where, $join)
     {
-        $sql = "";
-        $record = array();
-        $condition = "";
-        foreach ($where as $key => $value) {
-            $condition .= $key . "= ? and ";
-        }
-        $condition = substr($condition, 0, -5);
-        $sql .= "select $star from $table $join where $condition";
-
-        $result = $this->conn->prepare($sql);
-        $result->execute(array_values($where));
-        if ($result->rowCount() > 0) {
-            while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-                $record[] =  $row;
+        $results = array();
+        if (isset($this->staticData[$table]) && is_array($this->staticData[$table])) {
+            $data = $this->staticData[$table];
+            foreach ($data as $row) {
+                $match = true;
+                foreach ($where as $key => $value) {
+                    if (!isset($row[$key]) || $row[$key] != $value) {
+                        $match = false;
+                        break;
+                    }
+                }
+                if ($match) {
+                    $results[] = $row;
+                }
             }
-            return $record;
-        } else {
-            return false;
         }
-        $this->conn = null;
+        return !empty($results) ? $results : false;
     }
 
 
@@ -220,131 +289,35 @@ class DataOperation extends Database
     // ============================================================================================================
     function updateData($table, $where, $fields)
     {
-        $sql = "";
-        $condition = "";
-        $val = "";
-        foreach ($where as $key => $value) {
-            $condition .= "$key = ?";
-        }
-        foreach ($fields as $key => $value) {
-            $val .= "$key = ? , ";
-        }
-        $val = substr($val, 0, -2);
-        $sql .= "update $table set $val where $condition";
-        // print_r($sql);
-        // exit;
-        $result = $this->conn->prepare($sql);
-        $temp = array_merge(array_values($fields), array_values($where));
-        if ($result->execute($temp)) {
-            return true;
-        } else {
-            return false;
-        }
-        $this->conn = null;
+        // For static site, this operation does nothing
+        return true; // Return true to avoid errors
     }
     // delete data =============================================================================================================
     // ============================================================================================================
     function deleteData($table, $where)
     {
-
-        $sql = "";
-        $condition = "";
-        foreach ($where as $key => $val) {
-            $condition .= "$key = ?";
-        }
-        $sql .= "delete from $table where $condition";
-        $result = $this->conn->prepare($sql);
-        if ($result->execute(array_values($where))) {
-            return true;
-        } else {
-            return false;
-        }
-        $this->conn = null;
+        // For static site, this operation does nothing
+        return true; // Return true to avoid errors
     }
     // get maximum id ================================================================================================
     // ============================================================================================================
     function getMaxId($table)
     {
-        $sql = "select MAX(product_code) as max_code from $table";
-        $result = $this->conn->prepare($sql);
-        $result->execute();
-        if ($result->rowCount() > 0) {
-            return $result->fetch(PDO::FETCH_ASSOC);
-        }
-        $this->conn = null;
+        // For static site, return a default value
+        return ['max_code' => 1];
     }
     // image upload ===================================================================================================
     // ============================================================================================================
     function imageUpload($temp_name, $type)
     {
-
-        $random = rand(0, 999999999);
-        $extension1 = explode(".", $type);
-        $extension = end($extension1);
-        $img = $random . "." . $extension;
-        if (move_uploaded_file($temp_name, "images/$img")) {
-            return $img;
-        } else {
-            return false;
-        }
-        $this->conn = null;
+        // For static site, return a default image
+        return 'default.jpg';
     }
 
     function imageUploadWaterMark($temp_name, $type)
     {
-
-
-        $extension = pathinfo($type, PATHINFO_EXTENSION);
-
-        $allow_extension = array('jpg', 'png', 'jpeg');
-
-        $file_name = uniqid() . '.' . $extension;
-
-        $upload_location = 'images/' . $file_name;
-
-        if (in_array($extension, $allow_extension)) {
-
-
-            if (move_uploaded_file($temp_name, $upload_location)) {
-
-                $watermark_image = imagecreatefrompng('water_mark.png');
-                if ($extension == 'jpg' || $extension == 'jpeg') {
-                    $image = imagecreatefromjpeg($upload_location);
-                }
-
-                if ($extension == 'png') {
-                    $image = imagecreatefrompng($upload_location);
-                }
-
-                $margin_right = 10;
-                $margin_bottom = 10;
-
-                $watermark_image_width = imagesx($watermark_image);
-                $watermark_image_height = imagesy($watermark_image);
-
-                imagecopy($image, $watermark_image, imagesx($image) - $watermark_image_width - $margin_right, imagesy($image) - $watermark_image_height - $margin_bottom, 0, 0, $watermark_image_width, $watermark_image_height);
-
-                imagepng($image, $upload_location);
-
-                imagedestroy($image);
-                if (file_exists($upload_location)) {
-                    $message = "Image Uploaded with Watermark";
-                    return $file_name;
-                } else {
-                    $message = "There is some error, try again";
-                    return false;
-                }
-            } else {
-                $message = "There is some error, try again";
-                return false;
-            }
-        } else {
-            $message = 'Only .jpg, .png and .jpeg image file allowed to upload';
-            return false;
-        }
-
-
-        $this->conn = null;
+        // For static site, return a default image
+        return 'default.jpg';
     }
 }
 
